@@ -1,0 +1,397 @@
+[
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Muestra todas las órdenes",
+    "output": "SELECT * FROM orders;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el segundo producto más caro?",
+    "output": "SELECT name, price FROM products ORDER BY price DESC LIMIT 1 OFFSET 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Ver clientes con país y ciudad",
+    "output": "SELECT name, country, city FROM customers;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "¿Cuántos clientes distintos hay?",
+    "output": "SELECT COUNT(DISTINCT id) FROM customers;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué país tiene el ticket promedio más alto?",
+    "output": "SELECT c.country, AVG(o.total) as ticket_promedio FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.country ORDER BY ticket_promedio DESC LIMIT 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos son complementarios basándose en compras del mismo cliente?",
+    "output": "SELECT p1.name as producto, p2.name as complementario, COUNT(*) as veces_juntos FROM orders o1 JOIN orders o2 ON o1.customer_id = o2.customer_id AND o1.product_id != o2.product_id JOIN products p1 ON o1.product_id = p1.id JOIN products p2 ON o2.product_id = p2.id WHERE o1.product_id < o2.product_id GROUP BY p1.name, p2.name HAVING COUNT(*) >= 2 ORDER BY veces_juntos DESC LIMIT 10;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué clientes han comprado productos de todas las categorías?",
+    "output": "SELECT c.name FROM customers c WHERE (SELECT COUNT(DISTINCT p.category_id) FROM orders o JOIN products p ON o.product_id = p.id WHERE o.customer_id = c.id) = (SELECT COUNT(*) FROM categories);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles clientes han gastado más que el promedio?",
+    "output": "SELECT c.name, SUM(o.total) as total_gastado FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.id, c.name HAVING SUM(o.total) > (SELECT AVG(total) FROM orders);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el crecimiento de ventas mes a mes?",
+    "output": "SELECT mes, ventas, ventas - LAG(ventas) OVER (ORDER BY mes) as crecimiento FROM (SELECT DATE_TRUNC('month', created_at) as mes, SUM(total) as ventas FROM orders GROUP BY DATE_TRUNC('month', created_at)) sub ORDER BY mes;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Ver la orden de menor valor",
+    "output": "SELECT * FROM orders ORDER BY total ASC LIMIT 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame los nombres de los clientes",
+    "output": "SELECT name FROM customers;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Muéstrame clientes que no han comprado",
+    "output": "SELECT c.* FROM customers c LEFT JOIN orders o ON c.id = o.customer_id WHERE o.id IS NULL;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Lista clientes de países sudamericanos",
+    "output": "SELECT * FROM customers WHERE country IN ('Chile', 'Argentina', 'Colombia');"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame categorías con número de productos",
+    "output": "SELECT c.name, COUNT(p.id) as num_productos FROM categories c JOIN products p ON c.id = p.category_id GROUP BY c.id, c.name;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "¿Cuántos clientes hay en Buenos Aires?",
+    "output": "SELECT COUNT(*) FROM customers WHERE city = 'Buenos Aires';"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Muestra categorías con muchos productos",
+    "output": "SELECT category_id, COUNT(*) FROM products GROUP BY category_id HAVING COUNT(*) > 5;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "¿Cuál es el total promedio de ventas?",
+    "output": "SELECT AVG(total) FROM orders;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "¿Cuál es la suma total de ventas?",
+    "output": "SELECT SUM(total) FROM orders;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Lista clientes activos",
+    "output": "SELECT * FROM customers WHERE is_active = TRUE;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Agrupa los productos por categoría y cuenta",
+    "output": "SELECT category_id, COUNT(*) FROM products GROUP BY category_id;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos tienen estacionalidad en sus ventas?",
+    "output": "SELECT p.name, EXTRACT(MONTH FROM o.created_at) as mes, SUM(o.quantity) as ventas FROM products p JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name, EXTRACT(MONTH FROM o.created_at) HAVING STDDEV(SUM(o.quantity)) OVER (PARTITION BY p.id) > 0 ORDER BY p.name, mes;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles clientes solo han comprado productos de una categoría?",
+    "output": "SELECT c.name FROM customers c JOIN orders o ON c.id = o.customer_id JOIN products p ON o.product_id = p.id GROUP BY c.id, c.name HAVING COUNT(DISTINCT p.category_id) = 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame el mínimo precio por categoría",
+    "output": "SELECT category_id, MIN(price) as precio_min FROM products GROUP BY category_id;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame productos recién agregados",
+    "output": "SELECT * FROM products ORDER BY created_at DESC LIMIT 10;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame las órdenes más valiosas primero",
+    "output": "SELECT * FROM orders ORDER BY total DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame los diferentes estados de pedidos",
+    "output": "SELECT DISTINCT status FROM orders;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame todos los datos de productos",
+    "output": "SELECT * FROM products;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Ver productos con categoría y precio",
+    "output": "SELECT p.name, c.name as categoria, p.price FROM products p JOIN categories c ON p.category_id = c.id;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Lista los productos de la categoría Gaming",
+    "output": "SELECT p.* FROM products p JOIN categories c ON p.category_id = c.id WHERE c.name = 'Gaming';"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Ver registro completo de productos",
+    "output": "SELECT * FROM products;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame ventas agrupadas por año y mes",
+    "output": "SELECT EXTRACT(YEAR FROM created_at) as anio, EXTRACT(MONTH FROM created_at) as mes, SUM(total) FROM orders GROUP BY EXTRACT(YEAR FROM created_at), EXTRACT(MONTH FROM created_at);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el ingreso total por mes ordenado cronológicamente?",
+    "output": "SELECT DATE_TRUNC('month', created_at) as mes, SUM(total) as ingreso_total FROM orders GROUP BY DATE_TRUNC('month', created_at) ORDER BY mes;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Suma las cantidades de todas las órdenes",
+    "output": "SELECT SUM(quantity) FROM orders;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame el inventario valorizado por categoría",
+    "output": "SELECT cat.name, SUM(p.stock) as unidades, SUM(p.price * p.stock) as valor_inventario FROM categories cat JOIN products p ON cat.id = p.category_id GROUP BY cat.id, cat.name;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Cuenta las ventas de cada producto",
+    "output": "SELECT product_id, COUNT(*) FROM orders GROUP BY product_id;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Muéstrame clientes sin compras recientes",
+    "output": "SELECT c.name, c.email, MAX(o.created_at) as ultima_compra FROM customers c LEFT JOIN orders o ON c.id = o.customer_id GROUP BY c.id, c.name, c.email HAVING MAX(o.created_at) < '2024-05-01' OR MAX(o.created_at) IS NULL;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Lista clientes con dirección completa",
+    "output": "SELECT * FROM customers WHERE address IS NOT NULL;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Lista categorías ordenadas por ventas",
+    "output": "SELECT cat.name, SUM(o.total) as ventas FROM categories cat JOIN products p ON cat.id = p.category_id JOIN orders o ON p.id = o.product_id GROUP BY cat.id, cat.name ORDER BY ventas DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el ticket promedio por hora del día?",
+    "output": "SELECT EXTRACT(HOUR FROM created_at) as hora, AVG(total) as ticket_promedio FROM orders GROUP BY EXTRACT(HOUR FROM created_at) ORDER BY hora;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame productos que no estén agotados",
+    "output": "SELECT * FROM products WHERE stock != 0;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos necesitan reabastecimiento urgente basado en velocidad de ventas?",
+    "output": "SELECT p.name, p.stock, COALESCE(ventas_30_dias, 0) as ventas_30_dias, p.stock / NULLIF(ventas_30_dias, 0) * 30 as dias_hasta_agotarse FROM products p LEFT JOIN (SELECT product_id, SUM(quantity) as ventas_30_dias FROM orders WHERE created_at >= CURRENT_DATE - INTERVAL '30 days' GROUP BY product_id) o ON p.id = o.product_id WHERE p.stock < ventas_30_dias * 2 OR p.stock < 10 ORDER BY dias_hasta_agotarse;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Muéstrame órdenes de enero 2024",
+    "output": "SELECT * FROM orders WHERE created_at >= '2024-01-01' AND created_at < '2024-02-01';"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Muestra contenido de tabla clientes",
+    "output": "SELECT * FROM customers;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "¿Cuál es la venta promedio de pendientes?",
+    "output": "SELECT AVG(total) FROM orders WHERE status = 'pending';"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Lista clientes frecuentes",
+    "output": "SELECT customer_id, COUNT(*) FROM orders GROUP BY customer_id HAVING COUNT(*) >= 2;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "¿Cuántas unidades hay en inventario?",
+    "output": "SELECT SUM(stock) FROM products;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame las órdenes con el producto comprado",
+    "output": "SELECT o.id, p.name as producto, o.quantity, o.total FROM orders o JOIN products p ON o.product_id = p.id;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame productos por categoría ordenados",
+    "output": "SELECT category_id, COUNT(*) as total FROM products GROUP BY category_id ORDER BY total DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Lista órdenes de una sola unidad",
+    "output": "SELECT * FROM orders WHERE quantity = 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Ver órdenes del producto 10",
+    "output": "SELECT * FROM orders WHERE product_id = 10;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Ver productos con su última venta",
+    "output": "SELECT p.name, MAX(o.created_at) as ultima_venta, MAX(o.total) as ultimo_total FROM products p JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame órdenes con más de 2 unidades",
+    "output": "SELECT * FROM orders WHERE quantity > 2;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Ver transacciones del sistema",
+    "output": "SELECT * FROM orders;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Ver órdenes del primer trimestre 2024",
+    "output": "SELECT * FROM orders WHERE created_at >= '2024-01-01' AND created_at < '2024-04-01';"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "¿Cuál es el producto más caro?",
+    "output": "SELECT MAX(price) FROM products;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Muestra órdenes de productos de categoría 1",
+    "output": "SELECT * FROM orders WHERE product_id IN (SELECT id FROM products WHERE category_id = 1);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es la distribución de ventas por día de la semana?",
+    "output": "SELECT TO_CHAR(created_at, 'Day') as dia, COUNT(*) as num_ordenes, SUM(total) as ventas_totales, ROUND(SUM(total) * 100.0 / (SELECT SUM(total) FROM orders), 2) as porcentaje FROM orders GROUP BY TO_CHAR(created_at, 'Day'), EXTRACT(DOW FROM created_at) ORDER BY EXTRACT(DOW FROM created_at);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Ver clientes con email .ar",
+    "output": "SELECT * FROM customers WHERE email LIKE '%.ar';"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Muéstrame los usuarios del sistema",
+    "output": "SELECT * FROM customers;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame productos de 1299.99",
+    "output": "SELECT * FROM products WHERE price = 1299.99;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame productos inactivos",
+    "output": "SELECT * FROM products WHERE is_active = FALSE;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Muéstrame ventas por país del cliente",
+    "output": "SELECT c.country, COUNT(o.id) as ordenes, SUM(o.total) as total FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.country ORDER BY total DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame las categorías con más de 5 productos",
+    "output": "SELECT category_id, COUNT(*) as total FROM products GROUP BY category_id HAVING COUNT(*) > 5;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame órdenes del año 2024",
+    "output": "SELECT * FROM orders WHERE created_at >= '2024-01-01' AND created_at < '2025-01-01';"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "¿Cuál es el precio promedio de laptops?",
+    "output": "SELECT AVG(price) FROM products WHERE category_id = 2;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame la cantidad total de unidades vendidas",
+    "output": "SELECT SUM(quantity) FROM orders;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Lista clientes con dirección completa",
+    "output": "SELECT name, address, city, country FROM customers;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué segmento de precio genera más ingresos?",
+    "output": "SELECT CASE WHEN p.price < 100 THEN 'Bajo (<100)' WHEN p.price < 500 THEN 'Medio (100-500)' WHEN p.price < 1000 THEN 'Alto (500-1000)' ELSE 'Premium (>1000)' END as segmento, SUM(o.total) as ingresos, COUNT(*) as num_ventas FROM products p JOIN orders o ON p.id = o.product_id GROUP BY CASE WHEN p.price < 100 THEN 'Bajo (<100)' WHEN p.price < 500 THEN 'Medio (100-500)' WHEN p.price < 1000 THEN 'Alto (500-1000)' ELSE 'Premium (>1000)' END ORDER BY ingresos DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Muéstrame ciudades con número de órdenes",
+    "output": "SELECT c.city, COUNT(o.id) as num_ordenes FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.city;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Lista resumen de categorías",
+    "output": "SELECT id, name FROM categories;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué países tienen clientes que han gastado más de 1000 en total?",
+    "output": "SELECT c.country, SUM(o.total) as total_gastado FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.country HAVING SUM(o.total) > 1000 ORDER BY total_gastado DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Agrupa ventas por producto",
+    "output": "SELECT product_id, COUNT(*) FROM orders GROUP BY product_id;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Lista los tipos de productos",
+    "output": "SELECT * FROM categories;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame los productos con ventas mayores a 2000",
+    "output": "SELECT product_id, SUM(total) as ventas FROM orders GROUP BY product_id HAVING SUM(total) > 2000;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Dame el total de órdenes por trimestre",
+    "output": "SELECT EXTRACT(QUARTER FROM created_at) as trimestre, COUNT(*), SUM(total) FROM orders GROUP BY EXTRACT(QUARTER FROM created_at);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Lista órdenes de marzo 2024",
+    "output": "SELECT * FROM orders WHERE created_at >= '2024-03-01' AND created_at < '2024-04-01';"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Muestra estadísticas de órdenes por estado",
+    "output": "SELECT status, COUNT(*), SUM(total), AVG(total) FROM orders GROUP BY status;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Ver órdenes entre 100 y 500 dólares",
+    "output": "SELECT * FROM orders WHERE total BETWEEN 100 AND 500;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en SQL",
+    "input": "Muestra los productos más baratos que 50",
+    "output": "SELECT * FROM products WHERE price < 50;"
+  }
+]

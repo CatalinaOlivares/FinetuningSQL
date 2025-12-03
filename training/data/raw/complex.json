@@ -1,0 +1,447 @@
+[
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles productos tienen un precio mayor al precio promedio?",
+    "output": "SELECT name, price FROM products WHERE price > (SELECT AVG(price) FROM products);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué clientes han comprado el producto más caro?",
+    "output": "SELECT DISTINCT c.name, c.email FROM customers c JOIN orders o ON c.id = o.customer_id JOIN products p ON o.product_id = p.id WHERE p.price = (SELECT MAX(price) FROM products);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles categorías tienen productos con precio superior al promedio general?",
+    "output": "SELECT DISTINCT cat.name FROM categories cat JOIN products p ON cat.id = p.category_id WHERE p.price > (SELECT AVG(price) FROM products);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos nunca se han vendido?",
+    "output": "SELECT p.name, p.price FROM products p WHERE p.id NOT IN (SELECT DISTINCT product_id FROM orders);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles clientes han gastado más que el promedio?",
+    "output": "SELECT c.name, SUM(o.total) as total_gastado FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.id, c.name HAVING SUM(o.total) > (SELECT AVG(total) FROM orders);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos tienen un precio mayor al máximo de la categoría Laptops?",
+    "output": "SELECT p.name, p.price FROM products p WHERE p.price > (SELECT MAX(p2.price) FROM products p2 JOIN categories c ON p2.category_id = c.id WHERE c.name = 'Laptops');"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles son los 3 clientes que más órdenes han hecho?",
+    "output": "SELECT c.name, COUNT(o.id) as num_ordenes FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.id, c.name ORDER BY num_ordenes DESC LIMIT 3;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué clientes no han realizado ninguna compra?",
+    "output": "SELECT c.name, c.email FROM customers c WHERE c.id NOT IN (SELECT DISTINCT customer_id FROM orders);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el producto más vendido por cantidad total?",
+    "output": "SELECT p.name, SUM(o.quantity) as total_vendido FROM products p JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name ORDER BY total_vendido DESC LIMIT 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué categorías tienen todos sus productos con stock mayor a 0?",
+    "output": "SELECT cat.name FROM categories cat WHERE NOT EXISTS (SELECT 1 FROM products p WHERE p.category_id = cat.id AND p.stock <= 0);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles productos cuestan más que cualquier producto de Accesorios?",
+    "output": "SELECT p.name, p.price FROM products p WHERE p.price > ALL (SELECT p2.price FROM products p2 JOIN categories c ON p2.category_id = c.id WHERE c.name = 'Accesorios');"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué países tienen clientes que han gastado más de 1000 en total?",
+    "output": "SELECT c.country, SUM(o.total) as total_gastado FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.country HAVING SUM(o.total) > 1000 ORDER BY total_gastado DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el segundo producto más caro?",
+    "output": "SELECT name, price FROM products ORDER BY price DESC LIMIT 1 OFFSET 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué clientes han comprado productos de más de una categoría?",
+    "output": "SELECT c.name, COUNT(DISTINCT p.category_id) as categorias FROM customers c JOIN orders o ON c.id = o.customer_id JOIN products p ON o.product_id = p.id GROUP BY c.id, c.name HAVING COUNT(DISTINCT p.category_id) > 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles son los productos con precio entre el mínimo y el promedio?",
+    "output": "SELECT name, price FROM products WHERE price BETWEEN (SELECT MIN(price) FROM products) AND (SELECT AVG(price) FROM products);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué porcentaje del total de ventas representa cada categoría?",
+    "output": "SELECT cat.name, ROUND(SUM(o.total) * 100.0 / (SELECT SUM(total) FROM orders), 2) as porcentaje FROM categories cat JOIN products p ON cat.id = p.category_id JOIN orders o ON p.id = o.product_id GROUP BY cat.id, cat.name ORDER BY porcentaje DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles clientes tienen un gasto promedio por orden superior a 500?",
+    "output": "SELECT c.name, AVG(o.total) as promedio_orden FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.id, c.name HAVING AVG(o.total) > 500 ORDER BY promedio_orden DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos tienen stock menor al stock promedio de su categoría?",
+    "output": "SELECT p.name, p.stock, cat.name as categoria FROM products p JOIN categories cat ON p.category_id = cat.id WHERE p.stock < (SELECT AVG(p2.stock) FROM products p2 WHERE p2.category_id = p.category_id);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles son las 5 órdenes más recientes con información del cliente y producto?",
+    "output": "SELECT o.id, c.name as cliente, p.name as producto, o.total, o.created_at FROM orders o JOIN customers c ON o.customer_id = c.id JOIN products p ON o.product_id = p.id ORDER BY o.created_at DESC LIMIT 5;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué clientes han comprado el mismo producto más de una vez?",
+    "output": "SELECT c.name, p.name as producto, COUNT(*) as veces_comprado FROM customers c JOIN orders o ON c.id = o.customer_id JOIN products p ON o.product_id = p.id GROUP BY c.id, c.name, p.id, p.name HAVING COUNT(*) > 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es la diferencia entre el producto más caro y el más barato?",
+    "output": "SELECT MAX(price) - MIN(price) as diferencia_precio FROM products;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué categorías tienen más de 5 productos y ventas totales superiores a 1000?",
+    "output": "SELECT cat.name, COUNT(DISTINCT p.id) as num_productos, SUM(o.total) as ventas_totales FROM categories cat JOIN products p ON cat.id = p.category_id JOIN orders o ON p.id = o.product_id GROUP BY cat.id, cat.name HAVING COUNT(DISTINCT p.id) > 5 AND SUM(o.total) > 1000;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles productos tienen un precio que está en el top 10% más alto?",
+    "output": "SELECT name, price FROM products WHERE price >= (SELECT PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY price) FROM products);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué clientes de Chile han gastado más que el promedio de todos los clientes?",
+    "output": "SELECT c.name, SUM(o.total) as total_gastado FROM customers c JOIN orders o ON c.id = o.customer_id WHERE c.country = 'Chile' GROUP BY c.id, c.name HAVING SUM(o.total) > (SELECT AVG(total_por_cliente) FROM (SELECT SUM(total) as total_por_cliente FROM orders GROUP BY customer_id) sub);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles son los 3 productos más vendidos de cada categoría?",
+    "output": "SELECT * FROM (SELECT p.name, cat.name as categoria, SUM(o.quantity) as total_vendido, ROW_NUMBER() OVER (PARTITION BY cat.id ORDER BY SUM(o.quantity) DESC) as ranking FROM products p JOIN categories cat ON p.category_id = cat.id JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name, cat.id, cat.name) ranked WHERE ranking <= 3;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos tienen ventas en todos los países?",
+    "output": "SELECT p.name FROM products p WHERE (SELECT COUNT(DISTINCT c.country) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE o.product_id = p.id) = (SELECT COUNT(DISTINCT country) FROM customers);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el ingreso total por mes ordenado cronológicamente?",
+    "output": "SELECT DATE_TRUNC('month', created_at) as mes, SUM(total) as ingreso_total FROM orders GROUP BY DATE_TRUNC('month', created_at) ORDER BY mes;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué clientes han realizado compras en los últimos 30 días?",
+    "output": "SELECT DISTINCT c.name, c.email FROM customers c JOIN orders o ON c.id = o.customer_id WHERE o.created_at >= CURRENT_DATE - INTERVAL '30 days';"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles productos tienen un margen de precio superior al 20% respecto al mínimo de su categoría?",
+    "output": "SELECT p.name, p.price, cat.name as categoria FROM products p JOIN categories cat ON p.category_id = cat.id WHERE p.price > (SELECT MIN(p2.price) * 1.2 FROM products p2 WHERE p2.category_id = p.category_id);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué país tiene el ticket promedio más alto?",
+    "output": "SELECT c.country, AVG(o.total) as ticket_promedio FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.country ORDER BY ticket_promedio DESC LIMIT 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles categorías no tienen ningún producto vendido?",
+    "output": "SELECT cat.name FROM categories cat WHERE cat.id NOT IN (SELECT DISTINCT p.category_id FROM products p JOIN orders o ON p.id = o.product_id);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos tienen exactamente el precio promedio de su categoría?",
+    "output": "SELECT p.name, p.price FROM products p WHERE p.price = (SELECT AVG(p2.price) FROM products p2 WHERE p2.category_id = p.category_id);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuántos clientes únicos han comprado cada producto?",
+    "output": "SELECT p.name, COUNT(DISTINCT o.customer_id) as clientes_unicos FROM products p LEFT JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name ORDER BY clientes_unicos DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos han sido comprados por clientes de todos los países latinoamericanos?",
+    "output": "SELECT p.name FROM products p WHERE (SELECT COUNT(DISTINCT c.country) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE o.product_id = p.id AND c.country IN ('Chile', 'Argentina', 'México', 'Colombia')) = 4;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el crecimiento de ventas mes a mes?",
+    "output": "SELECT mes, ventas, ventas - LAG(ventas) OVER (ORDER BY mes) as crecimiento FROM (SELECT DATE_TRUNC('month', created_at) as mes, SUM(total) as ventas FROM orders GROUP BY DATE_TRUNC('month', created_at)) sub ORDER BY mes;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué clientes han gastado exactamente el doble que otro cliente?",
+    "output": "SELECT c1.name as cliente, SUM(o1.total) as gasto FROM customers c1 JOIN orders o1 ON c1.id = o1.customer_id GROUP BY c1.id, c1.name HAVING SUM(o1.total) IN (SELECT SUM(o2.total) * 2 FROM orders o2 GROUP BY o2.customer_id);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles son los productos con precio superior a la mediana?",
+    "output": "SELECT name, price FROM products WHERE price > (SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY price) FROM products);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué categoría tiene la mayor variación de precios entre sus productos?",
+    "output": "SELECT cat.name, MAX(p.price) - MIN(p.price) as variacion FROM categories cat JOIN products p ON cat.id = p.category_id GROUP BY cat.id, cat.name ORDER BY variacion DESC LIMIT 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles clientes han comprado todos los productos de una categoría específica?",
+    "output": "SELECT c.name FROM customers c WHERE (SELECT COUNT(DISTINCT o.product_id) FROM orders o JOIN products p ON o.product_id = p.id JOIN categories cat ON p.category_id = cat.id WHERE o.customer_id = c.id AND cat.name = 'Smartphones') = (SELECT COUNT(*) FROM products p JOIN categories cat ON p.category_id = cat.id WHERE cat.name = 'Smartphones');"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué día de la semana tiene más ventas?",
+    "output": "SELECT TO_CHAR(created_at, 'Day') as dia, SUM(total) as ventas FROM orders GROUP BY TO_CHAR(created_at, 'Day'), EXTRACT(DOW FROM created_at) ORDER BY ventas DESC LIMIT 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles productos tienen stock crítico comparado con sus ventas?",
+    "output": "SELECT p.name, p.stock, COALESCE(SUM(o.quantity), 0) as vendidos FROM products p LEFT JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name, p.stock HAVING p.stock < COALESCE(SUM(o.quantity), 0) / 2;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué cliente tiene la mayor diversidad de productos comprados?",
+    "output": "SELECT c.name, COUNT(DISTINCT o.product_id) as productos_diferentes FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.id, c.name ORDER BY productos_diferentes DESC LIMIT 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles son las parejas de productos que se compran juntos frecuentemente?",
+    "output": "SELECT p1.name as producto1, p2.name as producto2, COUNT(*) as veces_juntos FROM orders o1 JOIN orders o2 ON o1.customer_id = o2.customer_id AND o1.product_id < o2.product_id JOIN products p1 ON o1.product_id = p1.id JOIN products p2 ON o2.product_id = p2.id GROUP BY p1.name, p2.name HAVING COUNT(*) > 1 ORDER BY veces_juntos DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos nunca han sido comprados por clientes de España?",
+    "output": "SELECT p.name FROM products p WHERE p.id NOT IN (SELECT DISTINCT o.product_id FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.country = 'España');"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el ranking de clientes por gasto total?",
+    "output": "SELECT c.name, SUM(o.total) as gasto_total, RANK() OVER (ORDER BY SUM(o.total) DESC) as ranking FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.id, c.name ORDER BY ranking;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué categorías tienen un precio promedio superior a todas las demás?",
+    "output": "SELECT cat.name, AVG(p.price) as precio_promedio FROM categories cat JOIN products p ON cat.id = p.category_id GROUP BY cat.id, cat.name HAVING AVG(p.price) > ALL (SELECT AVG(p2.price) FROM products p2 WHERE p2.category_id != cat.id GROUP BY p2.category_id);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles clientes repitieron compra en menos de 7 días?",
+    "output": "SELECT DISTINCT c.name FROM customers c JOIN orders o1 ON c.id = o1.customer_id JOIN orders o2 ON c.id = o2.customer_id WHERE o2.created_at > o1.created_at AND o2.created_at < o1.created_at + INTERVAL '7 days';"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos tienen el mayor ratio de precio por unidad vendida?",
+    "output": "SELECT p.name, p.price / NULLIF(SUM(o.quantity), 0) as precio_por_unidad_vendida FROM products p LEFT JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name, p.price HAVING SUM(o.quantity) > 0 ORDER BY precio_por_unidad_vendida DESC LIMIT 5;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles son los meses con ventas por debajo del promedio mensual?",
+    "output": "SELECT mes, ventas FROM (SELECT DATE_TRUNC('month', created_at) as mes, SUM(total) as ventas FROM orders GROUP BY DATE_TRUNC('month', created_at)) sub WHERE ventas < (SELECT AVG(ventas_mes) FROM (SELECT SUM(total) as ventas_mes FROM orders GROUP BY DATE_TRUNC('month', created_at)) promedio);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué clientes han comprado productos de todas las categorías?",
+    "output": "SELECT c.name FROM customers c WHERE (SELECT COUNT(DISTINCT p.category_id) FROM orders o JOIN products p ON o.product_id = p.id WHERE o.customer_id = c.id) = (SELECT COUNT(*) FROM categories);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el producto con mejor relación ventas/stock?",
+    "output": "SELECT p.name, SUM(o.quantity)::float / NULLIF(p.stock, 0) as ratio FROM products p JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name, p.stock ORDER BY ratio DESC LIMIT 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos están en el cuartil inferior de ventas?",
+    "output": "SELECT p.name, COALESCE(SUM(o.quantity), 0) as ventas FROM products p LEFT JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name HAVING COALESCE(SUM(o.quantity), 0) <= (SELECT PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY total_ventas) FROM (SELECT SUM(quantity) as total_ventas FROM orders GROUP BY product_id) sub);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles clientes solo han comprado productos de una categoría?",
+    "output": "SELECT c.name FROM customers c JOIN orders o ON c.id = o.customer_id JOIN products p ON o.product_id = p.id GROUP BY c.id, c.name HAVING COUNT(DISTINCT p.category_id) = 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos tienen un crecimiento de ventas positivo entre dos meses?",
+    "output": "SELECT p.name FROM products p JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name HAVING SUM(CASE WHEN DATE_TRUNC('month', o.created_at) = DATE_TRUNC('month', CURRENT_DATE) THEN o.quantity ELSE 0 END) > SUM(CASE WHEN DATE_TRUNC('month', o.created_at) = DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') THEN o.quantity ELSE 0 END);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el valor total del inventario por categoría?",
+    "output": "SELECT cat.name, SUM(p.price * p.stock) as valor_inventario FROM categories cat JOIN products p ON cat.id = p.category_id GROUP BY cat.id, cat.name ORDER BY valor_inventario DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué clientes han gastado más en el último trimestre que en los anteriores?",
+    "output": "SELECT c.name FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.id, c.name HAVING SUM(CASE WHEN o.created_at >= DATE_TRUNC('quarter', CURRENT_DATE) THEN o.total ELSE 0 END) > SUM(CASE WHEN o.created_at < DATE_TRUNC('quarter', CURRENT_DATE) THEN o.total ELSE 0 END);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles son los productos que representan el 80% de las ventas?",
+    "output": "SELECT name, ventas_acumuladas FROM (SELECT p.name, SUM(o.total) as ventas, SUM(SUM(o.total)) OVER (ORDER BY SUM(o.total) DESC) as ventas_acumuladas, SUM(SUM(o.total)) OVER () as total_ventas FROM products p JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name) sub WHERE ventas_acumuladas <= total_ventas * 0.8;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué países tienen más de 3 clientes activos que han comprado?",
+    "output": "SELECT c.country, COUNT(DISTINCT c.id) as clientes_activos FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.country HAVING COUNT(DISTINCT c.id) > 3;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el promedio de días entre la primera y última compra de cada cliente?",
+    "output": "SELECT AVG(EXTRACT(DAY FROM (ultima - primera))) as promedio_dias FROM (SELECT customer_id, MIN(created_at) as primera, MAX(created_at) as ultima FROM orders GROUP BY customer_id HAVING COUNT(*) > 1) sub;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos tienen precio dentro de una desviación estándar del promedio?",
+    "output": "SELECT name, price FROM products WHERE price BETWEEN (SELECT AVG(price) - STDDEV(price) FROM products) AND (SELECT AVG(price) + STDDEV(price) FROM products);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles clientes tienen un patrón de compra mensual regular?",
+    "output": "SELECT c.name, COUNT(DISTINCT DATE_TRUNC('month', o.created_at)) as meses_con_compras FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.id, c.name HAVING COUNT(DISTINCT DATE_TRUNC('month', o.created_at)) >= 3;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué categoría tiene el crecimiento más rápido en ventas?",
+    "output": "SELECT cat.name, (SUM(CASE WHEN o.created_at >= CURRENT_DATE - INTERVAL '30 days' THEN o.total ELSE 0 END) - SUM(CASE WHEN o.created_at < CURRENT_DATE - INTERVAL '30 days' AND o.created_at >= CURRENT_DATE - INTERVAL '60 days' THEN o.total ELSE 0 END)) as crecimiento FROM categories cat JOIN products p ON cat.id = p.category_id JOIN orders o ON p.id = o.product_id GROUP BY cat.id, cat.name ORDER BY crecimiento DESC LIMIT 1;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles son los 5 clientes más fieles basándose en número de compras y monto total?",
+    "output": "SELECT c.name, COUNT(o.id) as num_compras, SUM(o.total) as monto_total, (COUNT(o.id) * 0.5 + SUM(o.total) / 1000 * 0.5) as score_fidelidad FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.id, c.name ORDER BY score_fidelidad DESC LIMIT 5;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos tienen ventas consistentes todos los meses?",
+    "output": "SELECT p.name FROM products p JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name HAVING COUNT(DISTINCT DATE_TRUNC('month', o.created_at)) = (SELECT COUNT(DISTINCT DATE_TRUNC('month', created_at)) FROM orders);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el ticket promedio por hora del día?",
+    "output": "SELECT EXTRACT(HOUR FROM created_at) as hora, AVG(total) as ticket_promedio FROM orders GROUP BY EXTRACT(HOUR FROM created_at) ORDER BY hora;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué clientes han comprado productos con precio superior al promedio de su país?",
+    "output": "SELECT DISTINCT c.name, c.country FROM customers c JOIN orders o ON c.id = o.customer_id JOIN products p ON o.product_id = p.id WHERE p.price > (SELECT AVG(p2.price) FROM products p2 JOIN orders o2 ON p2.id = o2.product_id JOIN customers c2 ON o2.customer_id = c2.id WHERE c2.country = c.country);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles categorías tienen al menos un producto sin ventas?",
+    "output": "SELECT DISTINCT cat.name FROM categories cat JOIN products p ON cat.id = p.category_id WHERE p.id NOT IN (SELECT DISTINCT product_id FROM orders);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué porcentaje de clientes de cada país han realizado más de una compra?",
+    "output": "SELECT c.country, ROUND(COUNT(DISTINCT CASE WHEN compras > 1 THEN c.id END) * 100.0 / COUNT(DISTINCT c.id), 2) as porcentaje_recurrentes FROM customers c LEFT JOIN (SELECT customer_id, COUNT(*) as compras FROM orders GROUP BY customer_id) o ON c.id = o.customer_id GROUP BY c.country;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es la correlación entre precio del producto y cantidad vendida?",
+    "output": "SELECT CORR(p.price, total_vendido) as correlacion FROM products p JOIN (SELECT product_id, SUM(quantity) as total_vendido FROM orders GROUP BY product_id) o ON p.id = o.product_id;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos tienen una tasa de conversión alta basada en vistas a ventas?",
+    "output": "SELECT p.name, COUNT(o.id) as ventas FROM products p LEFT JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name ORDER BY ventas DESC LIMIT 10;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles son las categorías con productos en todos los rangos de precio?",
+    "output": "SELECT cat.name FROM categories cat JOIN products p ON cat.id = p.category_id GROUP BY cat.id, cat.name HAVING MAX(p.price) >= (SELECT PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY price) FROM products) AND MIN(p.price) <= (SELECT PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY price) FROM products);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué clientes tienen una tendencia de gasto creciente?",
+    "output": "SELECT c.name FROM customers c WHERE c.id IN (SELECT customer_id FROM (SELECT customer_id, DATE_TRUNC('month', created_at) as mes, SUM(total) as gasto, LAG(SUM(total)) OVER (PARTITION BY customer_id ORDER BY DATE_TRUNC('month', created_at)) as gasto_anterior FROM orders GROUP BY customer_id, DATE_TRUNC('month', created_at)) sub GROUP BY customer_id HAVING COUNT(*) > 1 AND SUM(CASE WHEN gasto > COALESCE(gasto_anterior, 0) THEN 1 ELSE 0 END) > COUNT(*) / 2);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es la distribución de ventas por día de la semana?",
+    "output": "SELECT TO_CHAR(created_at, 'Day') as dia, COUNT(*) as num_ordenes, SUM(total) as ventas_totales, ROUND(SUM(total) * 100.0 / (SELECT SUM(total) FROM orders), 2) as porcentaje FROM orders GROUP BY TO_CHAR(created_at, 'Day'), EXTRACT(DOW FROM created_at) ORDER BY EXTRACT(DOW FROM created_at);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos tienen un ciclo de venta más largo?",
+    "output": "SELECT p.name, AVG(EXTRACT(DAY FROM (o2.created_at - o1.created_at))) as dias_promedio_entre_ventas FROM products p JOIN orders o1 ON p.id = o1.product_id JOIN orders o2 ON p.id = o2.product_id AND o2.created_at > o1.created_at GROUP BY p.id, p.name HAVING COUNT(DISTINCT o1.id) > 1 ORDER BY dias_promedio_entre_ventas DESC LIMIT 5;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles clientes compraron en su primera visita productos de alto valor?",
+    "output": "SELECT c.name, p.name as primer_producto, p.price FROM customers c JOIN orders o ON c.id = o.customer_id JOIN products p ON o.product_id = p.id WHERE o.created_at = (SELECT MIN(created_at) FROM orders WHERE customer_id = c.id) AND p.price > (SELECT AVG(price) FROM products);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué combinación de categorías genera más ventas cuando se compran juntas?",
+    "output": "SELECT c1.name as categoria1, c2.name as categoria2, COUNT(*) as veces FROM orders o1 JOIN orders o2 ON o1.customer_id = o2.customer_id AND o1.id < o2.id JOIN products p1 ON o1.product_id = p1.id JOIN products p2 ON o2.product_id = p2.id JOIN categories c1 ON p1.category_id = c1.id JOIN categories c2 ON p2.category_id = c2.id WHERE c1.id < c2.id GROUP BY c1.name, c2.name ORDER BY veces DESC LIMIT 5;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el lifetime value promedio de los clientes por país?",
+    "output": "SELECT c.country, AVG(total_gastado) as ltv_promedio FROM customers c JOIN (SELECT customer_id, SUM(total) as total_gastado FROM orders GROUP BY customer_id) o ON c.id = o.customer_id GROUP BY c.country ORDER BY ltv_promedio DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos tienen estacionalidad en sus ventas?",
+    "output": "SELECT p.name, EXTRACT(MONTH FROM o.created_at) as mes, SUM(o.quantity) as ventas FROM products p JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name, EXTRACT(MONTH FROM o.created_at) HAVING STDDEV(SUM(o.quantity)) OVER (PARTITION BY p.id) > 0 ORDER BY p.name, mes;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles son los productos con mejor rendimiento por inversión en stock?",
+    "output": "SELECT p.name, SUM(o.total) / (p.price * p.stock) as roi FROM products p JOIN orders o ON p.id = o.product_id WHERE p.stock > 0 GROUP BY p.id, p.name, p.price, p.stock ORDER BY roi DESC LIMIT 10;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué clientes solo compran durante promociones asumiendo precios bajos?",
+    "output": "SELECT c.name, AVG(p.price) as precio_promedio_compras FROM customers c JOIN orders o ON c.id = o.customer_id JOIN products p ON o.product_id = p.id GROUP BY c.id, c.name HAVING AVG(p.price) < (SELECT AVG(price) * 0.7 FROM products);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es la tasa de retención de clientes por mes?",
+    "output": "SELECT mes, clientes_nuevos, clientes_recurrentes, ROUND(clientes_recurrentes * 100.0 / NULLIF(clientes_totales, 0), 2) as tasa_retencion FROM (SELECT DATE_TRUNC('month', o.created_at) as mes, COUNT(DISTINCT o.customer_id) as clientes_totales, COUNT(DISTINCT CASE WHEN primera_compra = DATE_TRUNC('month', o.created_at) THEN o.customer_id END) as clientes_nuevos, COUNT(DISTINCT CASE WHEN primera_compra < DATE_TRUNC('month', o.created_at) THEN o.customer_id END) as clientes_recurrentes FROM orders o JOIN (SELECT customer_id, DATE_TRUNC('month', MIN(created_at)) as primera_compra FROM orders GROUP BY customer_id) fc ON o.customer_id = fc.customer_id GROUP BY DATE_TRUNC('month', o.created_at)) sub ORDER BY mes;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos necesitan reabastecimiento urgente basado en velocidad de ventas?",
+    "output": "SELECT p.name, p.stock, COALESCE(ventas_30_dias, 0) as ventas_30_dias, p.stock / NULLIF(ventas_30_dias, 0) * 30 as dias_hasta_agotarse FROM products p LEFT JOIN (SELECT product_id, SUM(quantity) as ventas_30_dias FROM orders WHERE created_at >= CURRENT_DATE - INTERVAL '30 days' GROUP BY product_id) o ON p.id = o.product_id WHERE p.stock < ventas_30_dias * 2 OR p.stock < 10 ORDER BY dias_hasta_agotarse;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles clientes podrían estar en riesgo de abandono?",
+    "output": "SELECT c.name, c.email, MAX(o.created_at) as ultima_compra, CURRENT_DATE - MAX(o.created_at)::date as dias_sin_comprar FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.id, c.name, c.email HAVING CURRENT_DATE - MAX(o.created_at)::date > 90 ORDER BY dias_sin_comprar DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué segmento de precio genera más ingresos?",
+    "output": "SELECT CASE WHEN p.price < 100 THEN 'Bajo (<100)' WHEN p.price < 500 THEN 'Medio (100-500)' WHEN p.price < 1000 THEN 'Alto (500-1000)' ELSE 'Premium (>1000)' END as segmento, SUM(o.total) as ingresos, COUNT(*) as num_ventas FROM products p JOIN orders o ON p.id = o.product_id GROUP BY CASE WHEN p.price < 100 THEN 'Bajo (<100)' WHEN p.price < 500 THEN 'Medio (100-500)' WHEN p.price < 1000 THEN 'Alto (500-1000)' ELSE 'Premium (>1000)' END ORDER BY ingresos DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuáles son los clientes VIP basándose en frecuencia y monto?",
+    "output": "SELECT c.name, c.email, COUNT(o.id) as num_compras, SUM(o.total) as total_gastado FROM customers c JOIN orders o ON c.id = o.customer_id GROUP BY c.id, c.name, c.email HAVING COUNT(o.id) >= (SELECT PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY cnt) FROM (SELECT COUNT(*) as cnt FROM orders GROUP BY customer_id) sub) OR SUM(o.total) >= (SELECT PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY tot) FROM (SELECT SUM(total) as tot FROM orders GROUP BY customer_id) sub);"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos tienen alta variabilidad en cantidad por orden?",
+    "output": "SELECT p.name, AVG(o.quantity) as promedio_cantidad, STDDEV(o.quantity) as desviacion, STDDEV(o.quantity) / NULLIF(AVG(o.quantity), 0) as coeficiente_variacion FROM products p JOIN orders o ON p.id = o.product_id GROUP BY p.id, p.name HAVING STDDEV(o.quantity) / NULLIF(AVG(o.quantity), 0) > 0.5 ORDER BY coeficiente_variacion DESC;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el análisis de cohorte por mes de primera compra?",
+    "output": "SELECT cohorte, mes_desde_inicio, COUNT(DISTINCT customer_id) as clientes_activos FROM (SELECT o.customer_id, DATE_TRUNC('month', MIN(o.created_at) OVER (PARTITION BY o.customer_id)) as cohorte, DATE_TRUNC('month', o.created_at) as mes_compra, EXTRACT(MONTH FROM AGE(DATE_TRUNC('month', o.created_at), DATE_TRUNC('month', MIN(o.created_at) OVER (PARTITION BY o.customer_id)))) as mes_desde_inicio FROM orders o) sub GROUP BY cohorte, mes_desde_inicio ORDER BY cohorte, mes_desde_inicio;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Qué productos son complementarios basándose en compras del mismo cliente?",
+    "output": "SELECT p1.name as producto, p2.name as complementario, COUNT(*) as veces_juntos FROM orders o1 JOIN orders o2 ON o1.customer_id = o2.customer_id AND o1.product_id != o2.product_id JOIN products p1 ON o1.product_id = p1.id JOIN products p2 ON o2.product_id = p2.id WHERE o1.product_id < o2.product_id GROUP BY p1.name, p2.name HAVING COUNT(*) >= 2 ORDER BY veces_juntos DESC LIMIT 10;"
+  },
+  {
+    "instruction": "Convierte la siguiente pregunta en español a una consulta SQL válida para la base de datos TechStore.",
+    "input": "¿Cuál es el impacto de cada categoría en el revenue total mensual?",
+    "output": "SELECT DATE_TRUNC('month', o.created_at) as mes, cat.name as categoria, SUM(o.total) as revenue, ROUND(SUM(o.total) * 100.0 / SUM(SUM(o.total)) OVER (PARTITION BY DATE_TRUNC('month', o.created_at)), 2) as porcentaje_mensual FROM categories cat JOIN products p ON cat.id = p.category_id JOIN orders o ON p.id = o.product_id GROUP BY DATE_TRUNC('month', o.created_at), cat.id, cat.name ORDER BY mes, revenue DESC;"
+  }
+]

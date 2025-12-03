@@ -1,0 +1,95 @@
+# ============================================
+# CONFIGURACIÓN DE FINE-TUNING
+# TechStore Text-to-SQL con Llama 3.1 8B
+# ============================================
+
+# Modelo base
+model:
+  name: "unsloth/Meta-Llama-3.1-8B-Instruct-bnb-4bit"
+  max_seq_length: 2048
+  load_in_4bit: true
+  dtype: null  # Auto-detect (float16 para T4)
+
+# Configuración de LoRA
+lora:
+  r: 16                    # Rank de LoRA (8-64, mayor = más capacidad)
+  alpha: 16                # Scaling factor (típicamente igual a r)
+  dropout: 0               # 0 es óptimo para Unsloth
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  bias: "none"
+  use_gradient_checkpointing: "unsloth"  # Ahorra 30% memoria
+  use_rslora: false        # Rank-Stabilized LoRA
+
+# Configuración de entrenamiento
+training:
+  # Épocas y batch
+  num_epochs: 3
+  batch_size: 2
+  gradient_accumulation_steps: 4  # Effective batch = 2 * 4 = 8
+
+  # Learning rate
+  learning_rate: 2.0e-4
+  lr_scheduler: "linear"
+  warmup_steps: 10
+
+  # Optimizador
+  optimizer: "adamw_8bit"
+  weight_decay: 0.01
+  max_grad_norm: 0.3
+
+  # Evaluación
+  eval_steps: 50
+  eval_strategy: "steps"
+
+  # Guardado
+  save_steps: 100
+  save_total_limit: 3
+
+  # Reproducibilidad
+  seed: 42
+
+# Dataset
+dataset:
+  train_file: "data/processed/train.json"
+  val_file: "data/processed/val.json"
+  test_file: "data/processed/test.json"
+
+  # Distribución esperada
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1
+
+# Schema de TechStore (para el prompt)
+schema:
+  tables:
+    - name: categories
+      columns: [id, name]
+    - name: products
+      columns: [id, name, price, category_id, stock]
+    - name: customers
+      columns: [id, name, email, country]
+    - name: orders
+      columns: [id, customer_id, product_id, quantity, total, created_at]
+
+  relationships:
+    - products.category_id -> categories.id
+    - orders.customer_id -> customers.id
+    - orders.product_id -> products.id
+
+# Métricas objetivo
+metrics:
+  target_accuracy: 80  # % mínimo esperado
+  max_latency_ms: 5000  # Latencia máxima aceptable
+
+# Rutas de salida
+output:
+  model_dir: "outputs/techstore_sql_model"
+  logs_dir: "outputs/logs"
+  results_dir: "results"
