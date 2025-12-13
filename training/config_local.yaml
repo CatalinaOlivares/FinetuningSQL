@@ -1,0 +1,106 @@
+# ============================================
+# CONFIGURACIÓN DE FINE-TUNING LOCAL
+# TechStore Text-to-SQL con Llama 3.2 3B
+# Optimizado para RTX 4060 (8GB VRAM)
+# ============================================
+
+# Modelo base - Llama 3.2 3B (ideal para 8GB VRAM)
+model:
+  name: "unsloth/Llama-3.2-3B-Instruct-bnb-4bit"
+  max_seq_length: 1024  # Reducido para ahorrar memoria
+  load_in_4bit: true
+  dtype: null  # Auto-detect
+
+# Configuración de LoRA - Conservadora para 8GB
+lora:
+  r: 8                     # Rank reducido (8 en vez de 16)
+  alpha: 16                # Scaling factor
+  dropout: 0               # 0 es óptimo para Unsloth
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  bias: "none"
+  use_gradient_checkpointing: "unsloth"  # Ahorra 30% memoria
+  use_rslora: false
+
+# Configuración de entrenamiento - Optimizado para 8GB VRAM
+training:
+  # Batch size mínimo para ahorrar memoria
+  num_epochs: 3
+  batch_size: 1            # Mínimo para 8GB
+  gradient_accumulation_steps: 8  # Effective batch = 8
+
+  # Learning rate
+  learning_rate: 2.0e-4
+  lr_scheduler: "linear"
+  warmup_steps: 10
+
+  # Optimizador
+  optimizer: "adamw_8bit"
+  weight_decay: 0.01
+  max_grad_norm: 0.3
+
+  # Evaluación
+  eval_steps: 50
+  eval_strategy: "steps"
+
+  # Guardado
+  save_steps: 100
+  save_total_limit: 2      # Solo 2 checkpoints para ahorrar espacio
+
+  # Reproducibilidad
+  seed: 42
+
+# Dataset
+dataset:
+  train_file: "data/processed/train.json"
+  val_file: "data/processed/val.json"
+  test_file: "data/processed/test.json"
+
+  # Distribución esperada
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1
+
+# Schema de TechStore (para el prompt)
+schema:
+  tables:
+    - name: categories
+      columns: [id, name]
+    - name: products
+      columns: [id, name, price, category_id, stock]
+    - name: customers
+      columns: [id, name, email, country]
+    - name: orders
+      columns: [id, customer_id, product_id, quantity, total, created_at]
+
+  relationships:
+    - products.category_id -> categories.id
+    - orders.customer_id -> customers.id
+    - orders.product_id -> products.id
+
+# Métricas objetivo
+metrics:
+  target_accuracy: 80  # % mínimo esperado
+  max_latency_ms: 2000  # Más rápido con modelo 3B
+
+# Rutas de salida
+output:
+  model_dir: "../models/techstore_llama3.2_3b"
+  lora_dir: "../models/techstore_llama3.2_3b_lora"
+  logs_dir: "outputs/logs"
+  results_dir: "results"
+
+# Requisitos de hardware
+hardware:
+  min_vram_gb: 6
+  recommended_vram_gb: 8
+  tested_gpus:
+    - "RTX 4060 (8GB)"
+    - "RTX 3060 (12GB)"
+    - "RTX 3070 (8GB)"
